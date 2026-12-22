@@ -259,6 +259,15 @@ export default function HeroTicketRing({ contests = [] }) {
         moved += Math.abs(dx);
         target += dx * 0.28;
       }
+      if (e.pointerType !== "mouse") {
+        if (hover) {
+          hover = false;
+          ring.classList.remove("has-hover");
+          slots.forEach((s) => s.classList.remove("is-hovered"));
+          syncSelection(null);
+        }
+        return;
+      }
       const overCard = e.target && e.target.closest ? e.target.closest("#heroRingStage .ring-card") : null;
       const rawSlot = overCard ? overCard.closest(".ring-card-slot") : null;
       const hoveredSlot =
