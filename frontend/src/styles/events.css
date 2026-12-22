@@ -43,24 +43,26 @@
   --gutter: 16px;
   --container-max: 1360px;
 
-  --glass-radius: 6px;
-  --glass-blur: blur(10px);
-  --glass-light-bg: rgba(255, 255, 255, 0.88);
-  --glass-light-bg-hover: rgba(255, 255, 255, 0.94);
-  --glass-light-border: rgba(15, 15, 15, 0.12);
-  --glass-light-shadow: 0 4px 16px rgba(15, 15, 15, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-  --glass-light-shadow-hover: 0 6px 20px rgba(15, 15, 15, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --glass-dark-bg: rgba(15, 15, 17, 0.86);
-  --glass-dark-bg-hover: rgba(20, 20, 23, 0.91);
-  --glass-dark-border: rgba(255, 255, 255, 0.12);
-  --glass-dark-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --glass-dark-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-radius: 8px;
+  --glass-blur: blur(12px) saturate(135%);
+  --glass-light-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.68));
+  --glass-light-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.78));
+  --glass-light-border: rgba(15, 15, 15, 0.13);
+  --glass-light-shadow: 0 6px 20px rgba(15, 15, 15, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(15, 15, 15, 0.04);
+  --glass-light-shadow-hover: 0 10px 26px rgba(15, 15, 15, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 15, 15, 0.06);
+  --glass-dark-bg: linear-gradient(155deg, rgba(24, 24, 28, 0.84), rgba(14, 14, 16, 0.74));
+  --glass-dark-bg-hover: linear-gradient(155deg, rgba(30, 30, 35, 0.89), rgba(18, 18, 22, 0.81));
+  --glass-dark-border: rgba(255, 255, 255, 0.14);
+  --glass-dark-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --glass-dark-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
 }
 
 @media (max-width: 767px) {
   :root {
-    --glass-radius: 5px;
-    --glass-blur: blur(8px);
+    --glass-radius: 6px;
+    --glass-blur: blur(8px) saturate(120%);
+    --glass-light-shadow: 0 4px 12px rgba(15, 15, 15, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --glass-dark-shadow: 0 6px 16px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 }
 
@@ -1702,9 +1704,9 @@ textarea {
 }
 
 .week-col.is-active {
-  background: rgba(61, 7, 16, 0.88);
-  border-color: rgba(200, 16, 46, 0.55);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: linear-gradient(155deg, rgba(72, 10, 20, 0.88), rgba(45, 5, 12, 0.82));
+  border-color: rgba(200, 16, 46, 0.52);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .week-chips {
@@ -1826,16 +1828,18 @@ textarea {
 
 .poster-card--prize {
   background: var(--glass-dark-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: var(--paint);
   border: 1px solid var(--glass-dark-border);
   overflow: hidden;
-  box-shadow: inset 0 4px 0 var(--pass), var(--glass-dark-shadow);
+  box-shadow: inset 0 3px 0 var(--pass), var(--glass-dark-shadow);
 }
 
 .poster-card--prize:hover {
   background: var(--glass-dark-bg-hover);
-  border-color: rgba(255, 255, 255, 0.20);
-  box-shadow: inset 0 4px 0 var(--pass), var(--glass-dark-shadow-hover);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 3px 0 var(--pass), var(--glass-dark-shadow-hover);
 }
 
 .prize-card-head {
