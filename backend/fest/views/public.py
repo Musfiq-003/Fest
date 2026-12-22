@@ -141,7 +141,7 @@ def api_home(request):
                 }
             )
 
-    return JsonResponse(
+    resp = JsonResponse(
         {
             "contests": contests,
             "total_prize": total_prize,
@@ -153,6 +153,8 @@ def api_home(request):
             "sponsor_sections": sponsor_sections,
         }
     )
+    resp["Cache-Control"] = "public, max-age=30, s-maxage=120, stale-while-revalidate=300"
+    return resp
 
 
 @require_GET
@@ -161,13 +163,15 @@ def api_contests_list(request):
     all_contests = get_contests_with_counts(active_only=True)
     categories = [[c["category"], c["title"]] for c in all_contests]
     filtered = [c for c in all_contests if c["category"] == category] if category else all_contests
-    return JsonResponse(
+    resp = JsonResponse(
         {
             "contests": filtered,
             "categories": categories,
             "selected_category": category,
         }
     )
+    resp["Cache-Control"] = "public, max-age=30, s-maxage=120, stale-while-revalidate=300"
+    return resp
 
 
 @require_GET
@@ -488,7 +492,9 @@ def api_schedule(request):
         }
         for a in Announcement.objects.filter(is_published=1).order_by("-id")
     ]
-    return JsonResponse({"slots": slots, "announcements": announcements})
+    resp = JsonResponse({"slots": slots, "announcements": announcements})
+    resp["Cache-Control"] = "public, max-age=30, s-maxage=120, stale-while-revalidate=300"
+    return resp
 
 
 @require_GET
@@ -507,7 +513,9 @@ def api_antiquity(request):
                 "images": images,
             }
         )
-    return JsonResponse({"antiquities": items})
+    resp = JsonResponse({"antiquities": items})
+    resp["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+    return resp
 
 
 @csrf_exempt
@@ -580,4 +588,6 @@ def api_support(request):
         }
         for r in rows
     ]
-    return JsonResponse({"supports": supports})
+    resp = JsonResponse({"supports": supports})
+    resp["Cache-Control"] = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+    return resp

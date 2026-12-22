@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
-import { apiGet } from "../api";
+import { apiGetCached, getCachedSnapshot } from "../api";
 
 export default function SchedulePage() {
-  const [data, setData] = useState({ slots: [], announcements: [], loading: true });
+  const [data, setData] = useState(() => {
+    const snap = getCachedSnapshot("/api/schedule/");
+    return snap
+      ? { slots: snap.slots || [], announcements: snap.announcements || [], loading: false }
+      : { slots: [], announcements: [], loading: true };
+  });
   const [dayFilter, setDayFilter] = useState("all");
 
   useEffect(() => {
     let active = true;
-    apiGet("/api/schedule/")
+    apiGetCached("/api/schedule/")
       .then((res) => {
         if (active) {
           setData({ slots: res.slots || [], announcements: res.announcements || [], loading: false });

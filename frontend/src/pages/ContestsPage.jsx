@@ -1,16 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { apiGet } from "../api";
+import { apiGetCached, getCachedSnapshot } from "../api";
 
 export default function ContestsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "";
-  const [data, setData] = useState({ contests: [], categories: [], loading: true });
+  const url = `/api/contests/${category ? `?category=${encodeURIComponent(category)}` : ""}`;
+  const [data, setData] = useState(() => {
+    const snap = getCachedSnapshot(url);
+    return snap
+      ? { contests: snap.contests || [], categories: snap.categories || [], loading: false }
+      : { contests: [], categories: [], loading: true };
+  });
 
   useEffect(() => {
     let active = true;
-    const qs = category ? `?category=${encodeURIComponent(category)}` : "";
-    apiGet(`/api/contests/${qs}`)
+    const snap = getCachedSnapshot(url);
+    if (snap) {
+      setData({ contests: snap.contests || [], categories: snap.categories || [], loading: false });
+    }
+    apiGetCached(url)
       .then((res) => {
         if (active) setData({ contests: res.contests || [], categories: res.categories || [], loading: false });
       })
@@ -20,7 +29,7 @@ export default function ContestsPage() {
     return () => {
       active = false;
     };
-  }, [category]);
+  }, [url]);
 
   return (
     <>

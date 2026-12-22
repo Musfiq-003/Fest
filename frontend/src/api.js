@@ -1,3 +1,5 @@
+const MEMORY_CACHE = new Map();
+
 export async function apiRequest(url, options = {}) {
   const { method = "GET", body = null, isFormData = false } = options;
   const headers = {};
@@ -42,6 +44,36 @@ export async function apiRequest(url, options = {}) {
 
 export function apiGet(url) {
   return apiRequest(url, { method: "GET" });
+}
+
+export function getCachedSnapshot(url) {
+  if (MEMORY_CACHE.has(url)) {
+    return MEMORY_CACHE.get(url);
+  }
+  try {
+    const raw = sessionStorage.getItem(`fest_cache:${url}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && parsed.data) {
+        MEMORY_CACHE.set(url, parsed.data);
+        return parsed.data;
+      }
+    }
+  } catch {
+    // ignore sessionStorage errors
+  }
+  return null;
+}
+
+export async function apiGetCached(url) {
+  const data = await apiGet(url);
+  MEMORY_CACHE.set(url, data);
+  try {
+    sessionStorage.setItem(`fest_cache:${url}`, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // ignore storage quota errors
+  }
+  return data;
 }
 
 export function apiPost(url, body, isFormData = false) {

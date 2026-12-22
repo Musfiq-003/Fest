@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiGet } from "../api";
+import { apiGetCached, getCachedSnapshot } from "../api";
 import HeroDoorsOpen from "../components/HeroDoorsOpen";
 import HeroTicketRing from "../components/HeroTicketRing";
 import PartnersMarquee from "../components/PartnersMarquee";
@@ -8,7 +8,7 @@ import VenueLocation from "../components/VenueLocation";
 import { useRevealObserver } from "../utils/reveal";
 
 export default function HomePage() {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => getCachedSnapshot("/api/home/"));
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [activeWeekCol, setActiveWeekCol] = useState(0);
@@ -20,12 +20,14 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
     setLoadError("");
-    apiGet("/api/home/")
+    apiGetCached("/api/home/")
       .then((res) => {
         if (active) setData(res);
       })
       .catch((err) => {
-        if (active) setLoadError(err.message || "Unable to load fest data.");
+        if (active && !getCachedSnapshot("/api/home/")) {
+          setLoadError(err.message || "Unable to load fest data.");
+        }
       });
     return () => {
       active = false;
@@ -490,6 +492,7 @@ export default function HomePage() {
                                 className="bw-photo"
                                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
                                 loading="lazy"
+                                decoding="async"
                               />
                             </div>
                           )}

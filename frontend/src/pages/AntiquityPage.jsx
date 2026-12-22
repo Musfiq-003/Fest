@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { apiGet } from "../api";
+import { apiGetCached, getCachedSnapshot } from "../api";
 
 export default function AntiquityPage() {
-  const [antiquities, setAntiquities] = useState([]);
+  const [antiquities, setAntiquities] = useState(() => getCachedSnapshot("/api/antiquity/")?.antiquities || []);
   const [lightboxSrc, setLightboxSrc] = useState("");
 
   useEffect(() => {
-    apiGet("/api/antiquity/")
+    apiGetCached("/api/antiquity/")
       .then((res) => setAntiquities(res.antiquities || []))
       .catch(() => {});
   }, []);

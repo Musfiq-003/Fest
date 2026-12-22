@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { apiGet } from "../api";
+import { apiGetCached, getCachedSnapshot } from "../api";
 
 export default function SupportPage() {
-  const [supports, setSupports] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [supports, setSupports] = useState(() => getCachedSnapshot("/api/support/")?.supports || []);
+  const [loading, setLoading] = useState(() => !getCachedSnapshot("/api/support/"));
 
   useEffect(() => {
-    apiGet("/api/support/")
+    apiGetCached("/api/support/")
       .then((res) => setSupports(res.supports || []))
       .finally(() => setLoading(false));
   }, []);

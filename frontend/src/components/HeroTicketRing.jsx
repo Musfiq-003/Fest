@@ -229,16 +229,19 @@ export default function HeroTicketRing({ contests = [] }) {
       if (!drag && !hover && !prefersReduced) {
         target -= dt * 0.0018;
       }
-      rot += (target - rot) * (prefersReduced ? 1 : 0.085);
-      ring.style.transform = `translateZ(${-R}px) rotateY(${rot}deg)`;
-      syncBackCards();
-      const a = (((-rot % 360) + 360) % 360);
-      const k = Math.round(a / STEP) % N;
-      if (k !== idx) {
-        idx = k;
-        slots.forEach((c, j) => c.classList.toggle("is-front", j === k));
-        if (!ring.classList.contains("has-hover")) {
-          syncSelection(null);
+      const diff = target - rot;
+      if (drag || !hover || Math.abs(diff) > 0.0004) {
+        rot += diff * (prefersReduced ? 1 : 0.085);
+        ring.style.transform = `translateZ(${-R}px) rotateY(${rot}deg)`;
+        syncBackCards();
+        const a = (((-rot % 360) + 360) % 360);
+        const k = Math.round(a / STEP) % N;
+        if (k !== idx) {
+          idx = k;
+          slots.forEach((c, j) => c.classList.toggle("is-front", j === k));
+          if (!ring.classList.contains("has-hover")) {
+            syncSelection(null);
+          }
         }
       }
       rafId = requestAnimationFrame(frame);
@@ -416,7 +419,7 @@ export default function HeroTicketRing({ contests = [] }) {
 
                   {item.cardKind === 1 && (
                     <Link to={item.href} className="ring-card ring-card--poster" draggable={false}>
-                      <img src={item.photo} alt={item.title} className="rc-poster-img" loading="lazy" draggable={false} />
+                      <img src={item.photo} alt={item.title} className="rc-poster-img" loading="lazy" decoding="async" draggable={false} />
                       <span className="rc-badge">৳{item.prizePool.toLocaleString()}</span>
                       <div className="rc-in rc-in--poster">
                         <strong className="rc-poster-cap">{item.title}</strong>

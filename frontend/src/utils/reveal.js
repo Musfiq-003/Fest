@@ -17,16 +17,15 @@ export function useRevealObserver(deps = []) {
         let batchIdx = 0;
         entries.forEach((en) => {
           if (en.isIntersecting) {
-            const delay = Math.min(batchIdx * 80, 400);
+            const delay = Math.min(batchIdx * 55, 220);
             batchIdx += 1;
-            setTimeout(() => {
-              en.target.classList.add("is-visible");
-            }, delay);
+            en.target.style.transitionDelay = `${delay}ms`;
+            en.target.classList.add("is-visible");
             obs.unobserve(en.target);
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
     );
     revNodes.forEach((el) => obs.observe(el));
     return () => obs.disconnect();
