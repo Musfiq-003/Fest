@@ -9,6 +9,8 @@ import { useRevealObserver } from "../utils/reveal";
 
 export default function HomePage() {
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeWeekCol, setActiveWeekCol] = useState(0);
   const stmtBandRef = useRef(null);
   const stmtLeftRef = useRef(null);
@@ -17,15 +19,18 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
+    setLoadError("");
     apiGet("/api/home/")
       .then((res) => {
         if (active) setData(res);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (active) setLoadError(err.message || "Unable to load fest data.");
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const contests = data?.contests || [];
   const totalPrize = data?.total_prize || 0;
@@ -106,7 +111,22 @@ export default function HomePage() {
     return (
       <section className="section-pad bg-poster">
         <div className="container">
-          <p className="t-label">Loading Dr. M I Patwari National Fest 2027...</p>
+          {loadError ? (
+            <div className="poster-card poster-card--heavy" style={{ maxWidth: 540 }}>
+              <span className="t-label t-red">Connection Issue</span>
+              <p className="t-body t-muted">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="btn btn-primary"
+                style={{ alignSelf: "flex-start" }}
+              >
+                Retry &rarr;
+              </button>
+            </div>
+          ) : (
+            <p className="t-label">Loading Dr. M I Patwari National Fest 2027...</p>
+          )}
         </div>
       </section>
     );

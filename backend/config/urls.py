@@ -26,6 +26,7 @@ def spa_fallback(request, path_tail=""):
 
 urlpatterns = [
     path("api/", include("fest.urls")),
+    re_path(r"^static/uploads/(?P<path>.*)$", serve, {"document_root": str(settings.UPLOAD_DIR)}),
     re_path(r"^static/(?P<path>.*)$", serve, {"document_root": str(settings.BASE_DIR / "static")}),
     re_path(r"^(?!api/|static/)(?P<path_tail>.*)$", spa_fallback),
 ]
