@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiGet, apiPost } from "../../api";
+import { apiDelete, apiGet, apiPost } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 
 export default function ManageContests() {
@@ -23,6 +23,17 @@ export default function ManageContests() {
       load();
     } catch (err) {
       showFlash(err.message || "Failed to toggle.", "error");
+    }
+  };
+
+  const handleDelete = async (contestId, title) => {
+    if (!window.confirm(`Delete segment "${title}" and its related registrations/questions?`)) return;
+    try {
+      await apiDelete(`/api/manage/contests/${contestId}/delete/`);
+      showFlash("Segment deleted.", "ok");
+      load();
+    } catch (err) {
+      showFlash(err.message || "Delete failed.", "error");
     }
   };
 
@@ -75,13 +86,21 @@ export default function ManageContests() {
                   </button>
                 </td>
                 <td>
-                  <div style={{ display: "flex", gap: 8 }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <Link to={`/fest-manage/contests/${c.id}/manage/`} className="flag flag-band">
                       Exam
                     </Link>
                     <Link to={`/fest-manage/contests/${c.id}/edit/`} className="flag flag-black">
                       Edit
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(c.id, c.title)}
+                      className="btn btn-danger"
+                      style={{ minHeight: 30, padding: "0 8px", fontSize: 12 }}
+                    >
+                      Delete
+                    </button>
                   </div>
                 </td>
               </tr>

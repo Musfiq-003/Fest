@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiGetCached, getCachedSnapshot } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function ContestsPage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "";
   const url = `/api/contests/${category ? `?category=${encodeURIComponent(category)}` : ""}`;
@@ -35,10 +38,10 @@ export default function ContestsPage() {
     <>
       <section className="bg-band section-pad--tight rule-heavy-bottom">
         <div className="container">
-          <h1 className="t-section">Competition Segments</h1>
+          <h1 className="t-section">{cfg.contests_page_title || "Competition Segments"}</h1>
           <p className="t-lead t-muted" style={{ marginTop: 12, maxWidth: 620 }}>
-            Filter all active tracks at Dr. M I Patwari National Fest - 2027. Check slot limits, rules, and team
-            requirements.
+            {cfg.contests_page_subtitle ||
+              "Filter all active tracks at Dr. M I Patwari National Fest - 2027. Check slot limits, rules, and team requirements."}
           </p>
 
           <div className="filter-bar" style={{ marginTop: 24 }} role="navigation" aria-label="Filter segments">

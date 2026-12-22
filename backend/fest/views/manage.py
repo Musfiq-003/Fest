@@ -8,19 +8,23 @@ from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods
 
-from ..auth_utils import require_manager, save_uploaded_file
+from ..auth_utils import hash_password, require_manager, save_uploaded_file, verify_password
 from ..helpers import (
     CATEGORY_LABELS,
+    SITE_CONFIG_DEFAULTS,
     calc_exam_duration_minutes,
     enrich_contest,
     format_dt_display,
     get_contests_with_counts,
+    get_site_config,
     get_site_setting,
+    save_site_config,
     set_site_setting,
     slugify,
 )
 from ..models import (
     Announcement,
+    Antiquity,
     ClubPartner,
     Contest,
     ContestPrize,
@@ -28,6 +32,7 @@ from ..models import (
     ExamAttempt,
     ExamConfig,
     ExamQuestion,
+    FestUser,
     Guest,
     GuestSection,
     PaymentInfo,
@@ -317,7 +322,7 @@ def api_manage_contests(request):
         slug=slug,
         category=category,
         title=title,
-        badge_label=title,
+        badge_label=str(data.get("badge_label", "")).strip() or title,
         tagline=str(data.get("tagline", "")).strip(),
         description=str(data.get("description", "")).strip(),
         rules_book_url=str(data.get("rules_book_url", "")).strip(),
@@ -325,6 +330,7 @@ def api_manage_contests(request):
         team_size_min=max(1, _as_int(data.get("team_size_min"), 1)),
         team_size_max=max(1, _as_int(data.get("team_size_max"), 1)),
         registration_fee=max(0, _as_int(data.get("registration_fee"), 0)),
+        fee_display=str(data.get("fee_display", "")).strip(),
         prize_pool=prize_pool,
         max_slots=max_slots,
         registration_deadline=deadline,
@@ -333,6 +339,8 @@ def api_manage_contests(request):
         is_registration_open=_as_bool_int(data.get("is_registration_open", 1)),
         is_tshirt=_as_bool_int(data.get("is_tshirt", 1)),
         fixed_university=_as_bool_int(data.get("fixed_university", 0)),
+        is_hackathon=_as_bool_int(data.get("is_hackathon", 0)),
+        skip_payment=_as_bool_int(data.get("skip_payment", 0)),
         is_featured=_as_bool_int(data.get("is_featured", 1)),
         is_active=_as_bool_int(data.get("is_active", 1)),
         sort_order=_as_int(data.get("sort_order", data.get("order")), 0),
@@ -395,6 +403,10 @@ def api_manage_contest_edit(request, contest_id: int):
             prize_sum += int(digits)
 
     c_obj.title = title
+    if "badge_label" in data:
+        c_obj.badge_label = str(data.get("badge_label", "")).strip() or title
+    if "category" in data and str(data.get("category", "")).strip():
+        c_obj.category = str(data.get("category", "")).strip()
     c_obj.tagline = str(data.get("tagline", "")).strip()
     c_obj.description = str(data.get("description", "")).strip()
     c_obj.rules_book_url = str(data.get("rules_book_url", "")).strip()
@@ -402,6 +414,8 @@ def api_manage_contest_edit(request, contest_id: int):
     c_obj.team_size_min = max(1, _as_int(data.get("team_size_min"), 1))
     c_obj.team_size_max = max(1, _as_int(data.get("team_size_max"), 1))
     c_obj.registration_fee = max(0, _as_int(data.get("registration_fee"), 0))
+    if "fee_display" in data:
+        c_obj.fee_display = str(data.get("fee_display", "")).strip()
     c_obj.prize_pool = prize_sum if prize_sum > 0 else _as_int(data.get("prize_pool"), c_obj.prize_pool)
     c_obj.max_slots = max_slots
     c_obj.registration_deadline = deadline
@@ -410,6 +424,10 @@ def api_manage_contest_edit(request, contest_id: int):
     c_obj.is_registration_open = _as_bool_int(data.get("is_registration_open", 0))
     c_obj.is_tshirt = _as_bool_int(data.get("is_tshirt", 0))
     c_obj.fixed_university = _as_bool_int(data.get("fixed_university", 0))
+    if "is_hackathon" in data:
+        c_obj.is_hackathon = _as_bool_int(data.get("is_hackathon", 0))
+    if "skip_payment" in data:
+        c_obj.skip_payment = _as_bool_int(data.get("skip_payment", 0))
     c_obj.is_featured = _as_bool_int(data.get("is_featured", 0))
     c_obj.is_active = _as_bool_int(data.get("is_active", 0))
     c_obj.sort_order = _as_int(data.get("sort_order", data.get("order")), 0)
@@ -444,6 +462,16 @@ def api_manage_contest_toggle(request, contest_id: int):
     c_obj.is_registration_open = 1 - c_obj.is_registration_open
     c_obj.save(update_fields=["is_registration_open"])
     return JsonResponse({"ok": True, "is_registration_open": c_obj.is_registration_open})
+
+
+@csrf_exempt
+@require_http_methods(["DELETE", "POST"])
+def api_manage_contest_delete(request, contest_id: int):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+    Contest.objects.filter(id=contest_id).delete()
+    return JsonResponse({"ok": True, "message": "Segment deleted."})
 
 
 @csrf_exempt
@@ -1019,9 +1047,11 @@ def api_manage_updates(request):
             "end_time": s.end_time,
             "title": s.title,
             "location": s.location,
+            "contest_id": s.contest_id,
             "contest_title": s.contest.title if s.contest else None,
             "speaker_or_lead": s.speaker_or_lead,
             "is_highlight": s.is_highlight,
+            "sort_order": s.sort_order,
         }
         for s in ScheduleSlot.objects.select_related("contest").order_by("day", "sort_order", "id")
     ]
@@ -1029,23 +1059,78 @@ def api_manage_updates(request):
 
 
 @csrf_exempt
-@require_http_methods(["DELETE", "POST"])
+@require_http_methods(["POST", "PUT", "DELETE"])
 def api_manage_announcement_delete(request, ann_id: int):
     user = require_manager(request)
     if not user:
         return _auth_err()
-    Announcement.objects.filter(id=ann_id).delete()
-    return JsonResponse({"ok": True})
+    if request.method == "DELETE":
+        Announcement.objects.filter(id=ann_id).delete()
+        return JsonResponse({"ok": True, "message": "Announcement removed."})
+    data = parse_payload(request)
+    row = Announcement.objects.filter(id=ann_id).first()
+    if not row:
+        return JsonResponse({"detail": "Announcement not found"}, status=404)
+    if data.get("action") == "toggle":
+        row.is_published = 1 - row.is_published
+        row.save(update_fields=["is_published"])
+        return JsonResponse({"ok": True, "is_published": row.is_published})
+    if data.get("action") == "delete":
+        row.delete()
+        return JsonResponse({"ok": True, "message": "Announcement removed."})
+    if "title" in data:
+        row.title = str(data.get("title", "")).strip()
+    if "body" in data:
+        row.body = str(data.get("body", "")).strip()
+    if "priority" in data:
+        row.priority = str(data.get("priority", "info")).strip() or "info"
+    if "is_published" in data:
+        row.is_published = _as_bool_int(data.get("is_published"))
+    row.save()
+    return JsonResponse({"ok": True, "message": "Announcement updated."})
 
 
 @csrf_exempt
-@require_http_methods(["DELETE", "POST"])
+@require_http_methods(["POST", "PUT", "DELETE"])
 def api_manage_schedule_delete(request, slot_id: int):
     user = require_manager(request)
     if not user:
         return _auth_err()
-    ScheduleSlot.objects.filter(id=slot_id).delete()
-    return JsonResponse({"ok": True})
+    if request.method == "DELETE":
+        ScheduleSlot.objects.filter(id=slot_id).delete()
+        return JsonResponse({"ok": True, "message": "Schedule slot removed."})
+    data = parse_payload(request)
+    row = ScheduleSlot.objects.filter(id=slot_id).first()
+    if not row:
+        return JsonResponse({"detail": "Schedule slot not found"}, status=404)
+    if data.get("action") == "toggle":
+        row.is_highlight = 1 - row.is_highlight
+        row.save(update_fields=["is_highlight"])
+        return JsonResponse({"ok": True, "is_highlight": row.is_highlight})
+    if data.get("action") == "delete":
+        row.delete()
+        return JsonResponse({"ok": True, "message": "Schedule slot removed."})
+    if "day" in data:
+        row.day = str(data.get("day", "day_1")).strip() or "day_1"
+    if "start_time" in data:
+        row.start_time = str(data.get("start_time", "")).strip()
+    if "end_time" in data:
+        row.end_time = str(data.get("end_time", "")).strip()
+    if "title" in data:
+        row.title = str(data.get("title", "")).strip()
+    if "location" in data:
+        row.location = str(data.get("location", "")).strip()
+    if "contest_id" in data:
+        cid = str(data.get("contest_id") or "").strip()
+        row.contest_id = int(cid) if cid.isdigit() else None
+    if "speaker_or_lead" in data:
+        row.speaker_or_lead = str(data.get("speaker_or_lead", "")).strip()
+    if "is_highlight" in data:
+        row.is_highlight = _as_bool_int(data.get("is_highlight"))
+    if "sort_order" in data:
+        row.sort_order = _as_int(data.get("sort_order"), 0)
+    row.save()
+    return JsonResponse({"ok": True, "message": "Schedule slot updated."})
 
 
 # --- Payment Infos ---
@@ -1198,3 +1283,157 @@ def api_manage_support_info_item(request, si_id: Optional[int] = None):
     for cid in cids:
         SupportInfoContest.objects.create(support_info_id=target_id, contest_id=cid)
     return JsonResponse({"ok": True, "message": "Support contact saved."})
+
+
+# --- Antiquity Archive ---
+
+
+def _serialize_antiquity(row: Antiquity) -> Dict[str, Any]:
+    try:
+        imgs = json.loads(row.images_json or "[]")
+        if not isinstance(imgs, list):
+            imgs = []
+    except Exception:
+        imgs = []
+    return {
+        "id": row.id,
+        "title": row.title,
+        "description": row.description,
+        "images": imgs,
+        "sort_order": row.sort_order,
+    }
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def api_manage_antiquities(request):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+    if request.method == "POST":
+        return api_manage_antiquity_item(request, ant_id=None)
+    items = [_serialize_antiquity(a) for a in Antiquity.objects.all().order_by("sort_order", "id")]
+    return JsonResponse({"antiquities": items})
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST", "PUT", "DELETE"])
+def api_manage_antiquity_item(request, ant_id: Optional[int] = None):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+
+    if request.method == "DELETE":
+        if ant_id:
+            Antiquity.objects.filter(id=ant_id).delete()
+        return JsonResponse({"ok": True, "message": "Antiquity entry deleted."})
+
+    if request.method == "GET":
+        if ant_id:
+            row = Antiquity.objects.filter(id=ant_id).first()
+            if not row:
+                return JsonResponse({"detail": "Antiquity entry not found"}, status=404)
+            return JsonResponse({"antiquity": _serialize_antiquity(row)})
+        return JsonResponse({"antiquity": {"id": None, "title": "", "description": "", "images": [], "sort_order": 0}})
+
+    data = parse_payload(request)
+    title = str(data.get("title", "")).strip()
+    if not title:
+        return JsonResponse({"ok": False, "error": "Title is required."}, status=400)
+    description = str(data.get("description", "")).strip()
+    sort_order = _as_int(data.get("sort_order"), 0)
+
+    raw_imgs = data.get("images")
+    if isinstance(raw_imgs, str):
+        try:
+            raw_imgs = json.loads(raw_imgs)
+        except Exception:
+            raw_imgs = [line.strip() for line in raw_imgs.splitlines() if line.strip()]
+    imgs = [str(u).strip() for u in raw_imgs if str(u).strip()] if isinstance(raw_imgs, list) else []
+
+    for f in request.FILES.getlist("new_images"):
+        imgs.append(save_uploaded_file(f, prefix="antiquity_"))
+
+    if ant_id:
+        row = Antiquity.objects.filter(id=ant_id).first()
+        if not row:
+            return JsonResponse({"detail": "Antiquity entry not found"}, status=404)
+        row.title = title
+        row.description = description
+        row.images_json = json.dumps(imgs)
+        row.sort_order = sort_order
+        row.save()
+        return JsonResponse({"ok": True, "antiquity": _serialize_antiquity(row), "message": "Archive entry updated."})
+
+    obj = Antiquity.objects.create(
+        title=title,
+        description=description,
+        images_json=json.dumps(imgs),
+        sort_order=sort_order,
+    )
+    return JsonResponse({"ok": True, "id": obj.id, "antiquity": _serialize_antiquity(obj), "message": "Archive entry created."}, status=201)
+
+
+# --- Site Settings, Asset Uploads & Admin Security ---
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def api_manage_site_settings(request):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+
+    if request.method == "POST":
+        data = parse_payload(request)
+        updated = save_site_config(data)
+        return JsonResponse({"ok": True, "site_config": updated, "message": "Site settings saved."})
+
+    sponsor_section_titles = list(
+        SponsorSection.objects.filter(is_active=1).order_by("sort_order", "id").values_list("title", flat=True)
+    )
+    return JsonResponse(
+        {
+            "site_config": get_site_config(),
+            "defaults": SITE_CONFIG_DEFAULTS,
+            "sponsor_section_titles": sponsor_section_titles,
+        }
+    )
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_manage_upload(request):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+    f = request.FILES.get("file") or request.FILES.get("image")
+    if not f:
+        return JsonResponse({"ok": False, "error": "No file provided."}, status=400)
+    prefix = "".join(ch for ch in str(request.POST.get("prefix", "asset_")) if ch.isalnum() or ch == "_")[:24] or "asset_"
+    url = save_uploaded_file(f, prefix=prefix)
+    return JsonResponse({"ok": True, "url": url})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_manage_change_password(request):
+    user = require_manager(request)
+    if not user:
+        return _auth_err()
+    data = parse_payload(request)
+    curr = str(data.get("current_password", ""))
+    nxt = str(data.get("new_password", ""))
+    conf = str(data.get("confirm_password", ""))
+    if not curr or not nxt:
+        return JsonResponse({"ok": False, "error": "All password fields are required."}, status=400)
+    if nxt != conf:
+        return JsonResponse({"ok": False, "error": "New password and confirmation do not match."}, status=400)
+    if len(nxt) < 6:
+        return JsonResponse({"ok": False, "error": "New password must be at least 6 characters."}, status=400)
+    row = FestUser.objects.filter(id=user["user_id"]).first()
+    if not row or not verify_password(curr, row.password_hash):
+        return JsonResponse({"ok": False, "error": "Current password is incorrect."}, status=400)
+    row.password_hash = hash_password(nxt)
+    row.save(update_fields=["password_hash"])
+    return JsonResponse({"ok": True, "message": "Password updated successfully."})

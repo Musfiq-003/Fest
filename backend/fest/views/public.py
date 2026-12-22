@@ -14,6 +14,7 @@ from ..helpers import (
     get_contests_with_counts,
     get_footer_segments,
     get_footer_sponsors,
+    get_site_config,
     get_site_setting,
 )
 from ..models import (
@@ -49,6 +50,7 @@ def api_bootstrap(request):
             "is_participant": role == "participant",
             "footer_segments": get_footer_segments(),
             "footer_sponsors": get_footer_sponsors(),
+            "site_config": get_site_config(),
         }
     )
 

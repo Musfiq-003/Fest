@@ -39,7 +39,25 @@ export async function apiRequest(url, options = {}) {
     throw err;
   }
 
+  if (method !== "GET" && method !== "HEAD" && url.includes("/api/manage/")) {
+    clearCachedSnapshots();
+  }
+
   return data;
+}
+
+export function clearCachedSnapshots() {
+  MEMORY_CACHE.clear();
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < sessionStorage.length; i += 1) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith("fest_cache:")) keysToRemove.push(k);
+    }
+    keysToRemove.forEach((k) => sessionStorage.removeItem(k));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function apiGet(url) {

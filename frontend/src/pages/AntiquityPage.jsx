@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { apiGetCached, getCachedSnapshot } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function AntiquityPage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [antiquities, setAntiquities] = useState(() => getCachedSnapshot("/api/antiquity/")?.antiquities || []);
   const [lightboxSrc, setLightboxSrc] = useState("");
 
@@ -23,9 +26,10 @@ export default function AntiquityPage() {
     <>
       <section className="bg-band section-pad--tight rule-heavy-bottom">
         <div className="container">
-          <h1 className="t-section">Antiquity Archive</h1>
+          <h1 className="t-section">{cfg.antiquity_page_title || "Antiquity Archive"}</h1>
           <p className="t-lead t-muted" style={{ marginTop: 10, maxWidth: 620 }}>
-            Past Dhaka International University carnivals and engineering fests in high-contrast poster photography.
+            {cfg.antiquity_page_subtitle ||
+              "Past Dhaka International University carnivals and engineering fests in high-contrast poster photography."}
           </p>
         </div>
       </section>

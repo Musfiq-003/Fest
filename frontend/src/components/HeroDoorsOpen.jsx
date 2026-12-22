@@ -1,7 +1,13 @@
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function HeroDoorsOpen({ contests = [], trackCount = 0 }) {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
+  const siteTitle = cfg.site_title || "Dr. M I Patwari National Fest 2027";
+  const doorsSuffix = cfg.hero_doors_suffix || "One National Stage.";
+  const doorsCta = cfg.hero_doors_cta || "View all segments";
   const pinRef = useRef(null);
   const tilesRef = useRef(null);
 
@@ -51,14 +57,14 @@ export default function HeroDoorsOpen({ contests = [], trackCount = 0 }) {
   }, [contests.length]);
 
   return (
-    <section className="doors-pin" id="doorsPin" ref={pinRef} aria-label="Dr. M I Patwari National Fest 2027">
+    <section className="doors-pin" id="doorsPin" ref={pinRef} aria-label={siteTitle}>
       <div className="doors-sticky" id="doorsSticky">
-        <h1 className="doors-words" aria-label={`${trackCount} segments. One national stage.`}>
+        <h1 className="doors-words" aria-label={`${trackCount} segments. ${doorsSuffix}`}>
           <span className="doors-w doors-w1" aria-hidden="true">
             {trackCount} Segments.
           </span>
           <span className="doors-w doors-w2" aria-hidden="true">
-            One National Stage.
+            {doorsSuffix}
           </span>
         </h1>
         <div className="doors-line" aria-hidden="true" />
@@ -87,11 +93,11 @@ export default function HeroDoorsOpen({ contests = [], trackCount = 0 }) {
         <div className="doors-bar">
           <div>
             <span className="doors-flag">&#2547;{totalPool.toLocaleString()} prize pool</span>
-            <h2>Dr. M I Patwari National Fest 2027</h2>
+            <h2>{siteTitle}</h2>
           </div>
           <div className="doors-cta-box">
             <a className="doors-btn" href="#heading-segments">
-              View all segments <span>&rarr;</span>
+              {doorsCta} <span>&rarr;</span>
             </a>
           </div>
         </div>

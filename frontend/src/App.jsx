@@ -36,6 +36,9 @@ const ManagePaymentInfos = lazy(() => import("./pages/manage/ManagePaymentInfos"
 const ManagePaymentInfoForm = lazy(() => import("./pages/manage/ManagePaymentInfoForm"));
 const ManageSupportInfos = lazy(() => import("./pages/manage/ManageSupportInfos"));
 const ManageSupportInfoForm = lazy(() => import("./pages/manage/ManageSupportInfoForm"));
+const ManageAntiquities = lazy(() => import("./pages/manage/ManageAntiquities"));
+const ManageAntiquityForm = lazy(() => import("./pages/manage/ManageAntiquityForm"));
+const ManageSiteSettings = lazy(() => import("./pages/manage/ManageSiteSettings"));
 
 function PageFallback() {
   return (
@@ -96,6 +99,10 @@ export default function App() {
                     <Route path="support-infos" element={<ManageSupportInfos />} />
                     <Route path="support-infos/new" element={<ManageSupportInfoForm />} />
                     <Route path="support-infos/:siId/edit" element={<ManageSupportInfoForm />} />
+                    <Route path="antiquities" element={<ManageAntiquities />} />
+                    <Route path="antiquities/new" element={<ManageAntiquityForm />} />
+                    <Route path="antiquities/:antId/edit" element={<ManageAntiquityForm />} />
+                    <Route path="settings" element={<ManageSiteSettings />} />
                     <Route path="*" element={<Navigate to="/fest-manage/" replace />} />
                   </Routes>
                 </ManageLayout>

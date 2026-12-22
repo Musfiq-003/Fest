@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const ROW_SPEEDS = [48, 44, 40, 36];
 
@@ -14,6 +15,8 @@ function acronymOf(name) {
 }
 
 export default function PartnersMarquee({ sponsorSections = [], clubPartners = [] }) {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const sectionRef = useRef(null);
 
   const nonEmptySections = sponsorSections.filter((ss) => ss.sponsors && ss.sponsors.length > 0);
@@ -89,12 +92,12 @@ export default function PartnersMarquee({ sponsorSections = [], clubPartners = [
     <section className="partners-band bg-poster" id="partnersSection" ref={sectionRef} aria-labelledby="heading-partners">
       <div className="partners-head reveal-item">
         <h2 id="heading-partners">
-          Partners <span>&amp; Sponsors</span>
+          {cfg.partners_heading_prefix || "Partners"} <span>{cfg.partners_heading_accent || "& Sponsors"}</span>
         </h2>
         <div className="partners-head-aside">
-          <p>The clubs, departments and companies that make the national stage possible.</p>
+          <p>{cfg.partners_subtext || "The clubs, departments and companies that make the national stage possible."}</p>
           <Link to="/club-partner/" className="btn btn-hoarding btn-mobile-full">
-            Become a Club Partner &rarr;
+            {cfg.partners_cta_label || "Become a Club Partner"} &rarr;
           </Link>
         </div>
       </div>

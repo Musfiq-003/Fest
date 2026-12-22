@@ -11,12 +11,14 @@ export default function ManageContestEdit({ isNew = false }) {
   const [categories, setCategories] = useState({});
   const [form, setForm] = useState({
     title: "",
+    badge_label: "",
     category: "hackathon",
     venue: "",
     event_date: "",
     team_size_min: 1,
     team_size_max: 1,
     registration_fee: 0,
+    fee_display: "",
     prize_pool: 0,
     max_slots: "",
     registration_deadline: "",
@@ -28,6 +30,8 @@ export default function ManageContestEdit({ isNew = false }) {
     is_registration_open: true,
     is_tshirt: true,
     fixed_university: false,
+    is_hackathon: false,
+    skip_payment: false,
     is_featured: true,
     is_active: true,
   });
@@ -48,12 +52,14 @@ export default function ManageContestEdit({ isNew = false }) {
         setCategories(res.categories || {});
         setForm({
           title: c.title || "",
+          badge_label: c.badge_label || "",
           category: c.category || "hackathon",
           venue: c.venue || "",
           event_date: c.event_date || "",
           team_size_min: c.team_size_min || 1,
           team_size_max: c.team_size_max || 1,
           registration_fee: c.registration_fee || 0,
+          fee_display: c.fee_display || "",
           prize_pool: c.prize_pool || 0,
           max_slots: c.max_slots ?? "",
           registration_deadline: c.deadline_local || "",
@@ -65,6 +71,8 @@ export default function ManageContestEdit({ isNew = false }) {
           is_registration_open: Boolean(c.is_registration_open),
           is_tshirt: Boolean(c.is_tshirt),
           fixed_university: Boolean(c.fixed_university),
+          is_hackathon: Boolean(c.is_hackathon),
+          skip_payment: Boolean(c.skip_payment),
           is_featured: Boolean(c.is_featured),
           is_active: Boolean(c.is_active),
         });
@@ -186,6 +194,18 @@ export default function ManageContestEdit({ isNew = false }) {
         </div>
 
         <div className="field">
+          <label className="field-label" htmlFor="badge_label">
+            Short Footer Label
+          </label>
+          <input type="text" id="badge_label" className="input" placeholder="e.g. LFR, CP Contest" value={form.badge_label} onChange={(e) => setField("badge_label", e.target.value)} />
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="fee_display">
+            Custom Fee Display Text (optional)
+          </label>
+          <input type="text" id="fee_display" className="input" placeholder="e.g. Initial: Free · Onsite: ৳1500" value={form.fee_display} onChange={(e) => setField("fee_display", e.target.value)} />
+        </div>
+        <div className="field">
           <label className="field-label" htmlFor="tagline">
             Tagline
           </label>
@@ -213,6 +233,12 @@ export default function ManageContestEdit({ isNew = false }) {
           </label>
           <label className="check-row">
             <input type="checkbox" checked={form.fixed_university} onChange={(e) => setField("fixed_university", e.target.checked)} /> DIU Exclusive
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={form.is_hackathon} onChange={(e) => setField("is_hackathon", e.target.checked)} /> Hackathon Proposal Field
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={form.skip_payment} onChange={(e) => setField("skip_payment", e.target.checked)} /> Free Initial Stage (Skip Payment)
           </label>
           <label className="check-row">
             <input type="checkbox" checked={form.is_featured} onChange={(e) => setField("is_featured", e.target.checked)} /> Featured

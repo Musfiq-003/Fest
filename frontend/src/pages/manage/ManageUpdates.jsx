@@ -6,11 +6,13 @@ export default function ManageUpdates() {
   const { showFlash } = useAuth();
   const [data, setData] = useState({ contests: [], announcements: [], slots: [] });
 
+  const [editAnnId, setEditAnnId] = useState(null);
   const [annTitle, setAnnTitle] = useState("");
   const [annBody, setAnnBody] = useState("");
   const [annPriority, setAnnPriority] = useState("info");
   const [annPublished, setAnnPublished] = useState(true);
 
+  const [editSchId, setEditSchId] = useState(null);
   const [schDay, setSchDay] = useState("day_1");
   const [schContest, setSchContest] = useState("");
   const [schStart, setSchStart] = useState("");
@@ -31,19 +33,42 @@ export default function ManageUpdates() {
     load();
   }, [load]);
 
+  const resetAnnForm = () => {
+    setEditAnnId(null);
+    setAnnTitle("");
+    setAnnBody("");
+    setAnnPriority("info");
+    setAnnPublished(true);
+  };
+
+  const resetSchForm = () => {
+    setEditSchId(null);
+    setSchDay("day_1");
+    setSchContest("");
+    setSchStart("");
+    setSchEnd("");
+    setSchTitle("");
+    setSchLocation("");
+    setSchLead("");
+    setSchOrder(0);
+    setSchHighlight(false);
+  };
+
   const handlePublishNotice = async (e) => {
     e.preventDefault();
     try {
-      const res = await apiPost("/api/manage/updates/", {
+      const payload = {
         form_type: "announcement",
         title: annTitle,
         body: annBody,
         priority: annPriority,
         is_published: annPublished,
-      });
-      showFlash(res.message || "Announcement published.", "ok");
-      setAnnTitle("");
-      setAnnBody("");
+      };
+      const res = editAnnId
+        ? await apiPost(`/api/manage/updates/announcements/${editAnnId}/`, payload)
+        : await apiPost("/api/manage/updates/", payload);
+      showFlash(res.message || (editAnnId ? "Announcement updated." : "Announcement published."), "ok");
+      resetAnnForm();
       load();
     } catch (err) {
       showFlash(err.message || "Failed.", "error");
@@ -53,7 +78,7 @@ export default function ManageUpdates() {
   const handleAddSlot = async (e) => {
     e.preventDefault();
     try {
-      const res = await apiPost("/api/manage/updates/", {
+      const payload = {
         form_type: "schedule",
         day: schDay,
         contest_id: schContest,
@@ -64,26 +89,60 @@ export default function ManageUpdates() {
         speaker_or_lead: schLead,
         sort_order: schOrder,
         is_highlight: schHighlight,
-      });
-      showFlash(res.message || "Schedule slot added.", "ok");
-      setSchStart("");
-      setSchEnd("");
-      setSchTitle("");
-      setSchLocation("");
-      setSchLead("");
+      };
+      const res = editSchId
+        ? await apiPost(`/api/manage/updates/schedules/${editSchId}/`, payload)
+        : await apiPost("/api/manage/updates/", payload);
+      showFlash(res.message || (editSchId ? "Schedule slot updated." : "Schedule slot added."), "ok");
+      resetSchForm();
       load();
     } catch (err) {
       showFlash(err.message || "Failed.", "error");
     }
   };
 
+  const startEditNotice = (a) => {
+    setEditAnnId(a.id);
+    setAnnTitle(a.title || "");
+    setAnnBody(a.body || "");
+    setAnnPriority(a.priority || "info");
+    setAnnPublished(Boolean(a.is_published));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const startEditSlot = (s) => {
+    setEditSchId(s.id);
+    setSchDay(s.day || "day_1");
+    setSchContest(s.contest_id ? String(s.contest_id) : "");
+    setSchStart(s.start_time || "");
+    setSchEnd(s.end_time || "");
+    setSchTitle(s.title || "");
+    setSchLocation(s.location || "");
+    setSchLead(s.speaker_or_lead || "");
+    setSchOrder(s.sort_order || 0);
+    setSchHighlight(Boolean(s.is_highlight));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleToggleNotice = async (id) => {
+    await apiPost(`/api/manage/updates/announcements/${id}/`, { action: "toggle" });
+    load();
+  };
+
+  const handleToggleSlot = async (id) => {
+    await apiPost(`/api/manage/updates/schedules/${id}/`, { action: "toggle" });
+    load();
+  };
+
   const handleDeleteNotice = async (id) => {
     await apiDelete(`/api/manage/updates/announcements/${id}/`);
+    if (editAnnId === id) resetAnnForm();
     load();
   };
 
   const handleDeleteSlot = async (id) => {
     await apiDelete(`/api/manage/updates/schedules/${id}/`);
+    if (editSchId === id) resetSchForm();
     load();
   };
 
@@ -95,7 +154,7 @@ export default function ManageUpdates() {
 
       <div className="grid-2" style={{ alignItems: "start", marginBottom: 36 }}>
         <form onSubmit={handlePublishNotice} className="poster-card poster-card--heavy">
-          <h2 className="t-row">Publish Notice</h2>
+          <h2 className="t-row">{editAnnId ? "Edit Notice" : "Publish Notice"}</h2>
           <div className="field">
             <label className="field-label" htmlFor="ann-title">
               Title *
@@ -123,13 +182,20 @@ export default function ManageUpdates() {
               <input type="checkbox" checked={annPublished} onChange={(e) => setAnnPublished(e.target.checked)} /> Publish
             </label>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-start" }}>
-            Publish Notice &rarr;
-          </button>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="submit" className="btn btn-primary">
+              {editAnnId ? "Save Notice" : "Publish Notice"} &rarr;
+            </button>
+            {editAnnId && (
+              <button type="button" className="btn btn-outline" onClick={resetAnnForm}>
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
 
         <form onSubmit={handleAddSlot} className="poster-card poster-card--heavy">
-          <h2 className="t-row">Add Schedule Slot</h2>
+          <h2 className="t-row">{editSchId ? "Edit Schedule Slot" : "Add Schedule Slot"}</h2>
           <div className="form-grid form-grid--2">
             <div className="field">
               <label className="field-label" htmlFor="sch-day">
@@ -182,9 +248,16 @@ export default function ManageUpdates() {
               <input type="checkbox" checked={schHighlight} onChange={(e) => setSchHighlight(e.target.checked)} /> Highlight
             </label>
           </div>
-          <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-start" }}>
-            Add Slot &rarr;
-          </button>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="submit" className="btn btn-primary">
+              {editSchId ? "Save Slot" : "Add Slot"} &rarr;
+            </button>
+            {editSchId && (
+              <button type="button" className="btn btn-outline" onClick={resetSchForm}>
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -197,15 +270,30 @@ export default function ManageUpdates() {
             <div key={a.id} className="poster-card" style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
                 <div>
-                  <span className="flag flag-black">{a.priority}</span>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <span className="flag flag-black">{a.priority}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleNotice(a.id)}
+                      className={`flag ${a.is_published ? "flag-ok" : "flag-yellow"}`}
+                      style={{ border: "none", cursor: "pointer" }}
+                    >
+                      {a.is_published ? "Published" : "Draft"}
+                    </button>
+                  </div>
                   <strong style={{ display: "block", marginTop: 6 }}>{a.title}</strong>
                   <p className="t-body t-muted" style={{ fontSize: 14 }}>
                     {a.body}
                   </p>
                 </div>
-                <button type="button" onClick={() => handleDeleteNotice(a.id)} className="btn btn-danger" style={{ minHeight: 36, padding: "0 10px" }}>
-                  Delete
-                </button>
+                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  <button type="button" onClick={() => startEditNotice(a)} className="flag flag-band" style={{ border: "none", cursor: "pointer" }}>
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => handleDeleteNotice(a.id)} className="btn btn-danger" style={{ minHeight: 34, padding: "0 10px" }}>
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -219,18 +307,33 @@ export default function ManageUpdates() {
             <div key={s.id} className="poster-card" style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
                 <div>
-                  <span className="t-label t-red">
-                    {s.day === "day_1" ? "Day 1" : "Day 2"} · {s.start_time}
-                    {s.end_time ? ` – ${s.end_time}` : ""}
-                  </span>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <span className="t-label t-red">
+                      {s.day === "day_1" ? "Day 1" : "Day 2"} · {s.start_time}
+                      {s.end_time ? ` – ${s.end_time}` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSlot(s.id)}
+                      className={`flag ${s.is_highlight ? "flag-yellow" : "flag-black"}`}
+                      style={{ border: "none", cursor: "pointer" }}
+                    >
+                      {s.is_highlight ? "Highlight" : "Regular"}
+                    </button>
+                  </div>
                   <strong style={{ display: "block", marginTop: 4 }}>{s.title}</strong>
                   <span className="field-hint">
                     {s.location} {s.contest_title ? `· ${s.contest_title}` : ""}
                   </span>
                 </div>
-                <button type="button" onClick={() => handleDeleteSlot(s.id)} className="btn btn-danger" style={{ minHeight: 36, padding: "0 10px" }}>
-                  Delete
-                </button>
+                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  <button type="button" onClick={() => startEditSlot(s)} className="flag flag-band" style={{ border: "none", cursor: "pointer" }}>
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => handleDeleteSlot(s.id)} className="btn btn-danger" style={{ minHeight: 34, padding: "0 10px" }}>
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
           ))}

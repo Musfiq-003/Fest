@@ -5,9 +5,12 @@ import HeroDoorsOpen from "../components/HeroDoorsOpen";
 import HeroTicketRing from "../components/HeroTicketRing";
 import PartnersMarquee from "../components/PartnersMarquee";
 import VenueLocation from "../components/VenueLocation";
+import { useAuth } from "../context/AuthContext";
 import { useRevealObserver } from "../utils/reveal";
 
 export default function HomePage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [data, setData] = useState(() => getCachedSnapshot("/api/home/"));
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -127,7 +130,7 @@ export default function HomePage() {
               </button>
             </div>
           ) : (
-            <p className="t-label">Loading Dr. M I Patwari National Fest 2027...</p>
+            <p className="t-label">Loading {cfg.site_title || "Dr. M I Patwari National Fest 2027"}...</p>
           )}
         </div>
       </section>
@@ -146,12 +149,12 @@ export default function HomePage() {
               {trackCount} SEGMENTS.
             </span>
             <span id="stmtRight" ref={stmtRightRef} className="statement-line t-red">
-              ONE NATIONAL STAGE.
+              {cfg.hero_statement_suffix || "ONE NATIONAL STAGE."}
             </span>
           </h2>
           <p className="t-lead t-muted" style={{ marginTop: 24, maxWidth: 560 }}>
-            Dr. M I Patwari National Fest - 2027 brings engineering, AI, robotics, and programming teams to Dhaka
-            International University.
+            {cfg.hero_statement_lead ||
+              "Dr. M I Patwari National Fest - 2027 brings engineering, AI, robotics, and programming teams to Dhaka International University."}
           </p>
         </div>
       </section>
@@ -170,11 +173,11 @@ export default function HomePage() {
           >
             <div>
               <h2 id="heading-segments" className="t-section">
-                Competition Lineup
+                {cfg.segments_heading || "Competition Lineup"}
               </h2>
             </div>
             <Link to="/contests/" className="btn btn-hoarding btn-mobile-full">
-              Filter All Segments &rarr;
+              {cfg.segments_cta_label || "Filter All Segments"} &rarr;
             </Link>
           </div>
 
@@ -225,9 +228,9 @@ export default function HomePage() {
             }}
           >
             <div>
-              <span className="t-label t-yellow">Jan 23–24, 2027</span>
+              <span className="t-label t-yellow">{cfg.event_dates_label || "Jan 23–24, 2027"}</span>
               <h2 id="heading-schedule" className="t-section" style={{ marginTop: 6 }}>
-                Schedule &amp; Notices
+                {cfg.schedule_section_heading || "Schedule & Notices"}
               </h2>
             </div>
             <Link to="/schedule/" className="btn btn-outline-light btn-mobile-full">
@@ -251,10 +254,10 @@ export default function HomePage() {
             >
               <div>
                 <span className="t-label" style={{ color: "var(--rose)" }}>
-                  Friday · Opening
+                  {cfg.day1_badge || "Friday · Opening"}
                 </span>
                 <div className="t-section" style={{ fontSize: 44, marginTop: 6 }}>
-                  23 JAN
+                  {cfg.day1_title || "23 JAN"}
                 </div>
                 <div className="t-label" style={{ marginTop: 6, color: "var(--concrete)" }}>
                   {day1Slots.length} highlights
@@ -275,7 +278,7 @@ export default function HomePage() {
                   ))
                 ) : (
                   <div className="week-chip">
-                    <span>Check the full timetable for Day 1 sessions.</span>
+                    <span>{cfg.day1_empty || "Check the full timetable for Day 1 sessions."}</span>
                   </div>
                 )}
               </div>
@@ -296,10 +299,10 @@ export default function HomePage() {
             >
               <div>
                 <span className="t-label" style={{ color: "var(--rose)" }}>
-                  Saturday · Finals
+                  {cfg.day2_badge || "Saturday · Finals"}
                 </span>
                 <div className="t-section" style={{ fontSize: 44, marginTop: 6 }}>
-                  24 JAN
+                  {cfg.day2_title || "24 JAN"}
                 </div>
                 <div className="t-label" style={{ marginTop: 6, color: "var(--concrete)" }}>
                   {day2Slots.length} highlights
@@ -320,7 +323,7 @@ export default function HomePage() {
                   ))
                 ) : (
                   <div className="week-chip">
-                    <span>Finals &amp; prize giving ceremony across all tracks.</span>
+                    <span>{cfg.day2_empty || "Finals & prize giving ceremony across all tracks."}</span>
                   </div>
                 )}
               </div>
@@ -341,10 +344,10 @@ export default function HomePage() {
             >
               <div>
                 <span className="t-label" style={{ color: "var(--pass)" }}>
-                  Bulletins
+                  {cfg.bulletins_badge || "Bulletins"}
                 </span>
                 <div className="t-section" style={{ fontSize: 44, marginTop: 6 }}>
-                  UPDATES
+                  {cfg.bulletins_title || "UPDATES"}
                 </div>
                 <div className="t-label" style={{ marginTop: 6, color: "var(--concrete)" }}>
                   {announcements.length} notice(s)
@@ -361,7 +364,7 @@ export default function HomePage() {
                   ))
                 ) : (
                   <div className="week-chip">
-                    <span>No active circulars right now.</span>
+                    <span>{cfg.bulletins_empty || "No active circulars right now."}</span>
                   </div>
                 )}
               </div>
@@ -374,9 +377,9 @@ export default function HomePage() {
         <section className="section-pad bg-poster rule-bottom" ref={capacitySectionRef} aria-labelledby="heading-capacity">
           <div className="container">
             <div style={{ marginBottom: 32 }}>
-              <span className="t-label t-red">Live Team Capacity</span>
+              <span className="t-label t-red">{cfg.capacity_badge || "Live Team Capacity"}</span>
               <h2 id="heading-capacity" className="t-section" style={{ marginTop: 6 }}>
-                Going Fast
+                {cfg.capacity_heading || "Going Fast"}
               </h2>
             </div>
 
@@ -427,11 +430,11 @@ export default function HomePage() {
       <section className="section-pad bg-band rule-bottom">
         <div className="container">
           <h2 className="t-section t-red" style={{ maxWidth: 960 }}>
-            THE FEE YOU SEE IS THE FEE YOU PAY. NO SURPRISES AT CHECKOUT.
+            {cfg.fee_banner_heading || "THE FEE YOU SEE IS THE FEE YOU PAY. NO SURPRISES AT CHECKOUT."}
           </h2>
           <p className="t-lead t-muted" style={{ marginTop: 20, maxWidth: 600 }}>
-            Preliminary idea and Kaggle stages are free to enter. Paid tracks verify mobile-banking transactions directly
-            through your tracking code.
+            {cfg.fee_banner_body ||
+              "Preliminary idea and Kaggle stages are free to enter. Paid tracks verify mobile-banking transactions directly through your tracking code."}
           </p>
         </div>
       </section>
@@ -445,19 +448,19 @@ export default function HomePage() {
                 {Number(totalPrize).toLocaleString()}
               </div>
               <div className="t-label" style={{ color: "var(--paint)", marginTop: 14 }}>
-                Total Prize Pool
+                {cfg.facts_prize_label || "Total Prize Pool"}
               </div>
               <p className="t-body" style={{ color: "var(--concrete)", marginTop: 8 }}>
-                Distributed across champions and runners-up in all {trackCount} segments.
+                {cfg.facts_prize_subtext || `Distributed across champions and runners-up in all ${trackCount} segments.`}
               </p>
             </div>
             <div className="reveal-item">
               <div className="t-proof-num t-yellow">{trackCount}</div>
               <div className="t-label" style={{ color: "var(--paint)", marginTop: 14 }}>
-                National Segments
+                {cfg.facts_segments_label || "National Segments"}
               </div>
               <p className="t-body" style={{ color: "var(--concrete)", marginTop: 8 }}>
-                Robotics, hackathon, datathon, CTF, circuit solving, math olympiad, and quiz.
+                {cfg.facts_segments_subtext || "Robotics, hackathon, datathon, CTF, circuit solving, math olympiad, and quiz."}
               </p>
             </div>
           </div>
@@ -468,7 +471,7 @@ export default function HomePage() {
         <section className="section-pad bg-poster rule-bottom" aria-labelledby="heading-guests">
           <div className="container">
             <h2 id="heading-guests" className="t-section" style={{ marginBottom: 40 }}>
-              Guests &amp; Jury
+              {cfg.guests_heading || "Guests & Jury"}
             </h2>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 48 }}>
@@ -537,48 +540,23 @@ export default function HomePage() {
       <section className="section-pad bg-band rule-bottom">
         <div className="container">
           <h2 className="t-band" style={{ marginBottom: 32 }}>
-            PICK &rarr; REGISTER &rarr; TRACK &rarr; COMPETE
+            {cfg.steps_heading || "PICK → REGISTER → TRACK → COMPETE"}
           </h2>
           <div className="grid-4" style={{ marginBottom: 32 }}>
-            <div className="poster-card">
-              <span className="t-label t-red">01</span>
-              <strong className="t-row" style={{ fontSize: 22 }}>
-                Pick Segment
-              </strong>
-              <p className="t-body t-muted" style={{ fontSize: 14 }}>
-                Review team sizes, rules, and slot availability.
-              </p>
-            </div>
-            <div className="poster-card">
-              <span className="t-label t-red">02</span>
-              <strong className="t-row" style={{ fontSize: 22 }}>
-                Register Team
-              </strong>
-              <p className="t-body t-muted" style={{ fontSize: 14 }}>
-                Get your instant <span style={{ fontWeight: 700 }}>dmipn-</span> tracking code.
-              </p>
-            </div>
-            <div className="poster-card">
-              <span className="t-label t-red">03</span>
-              <strong className="t-row" style={{ fontSize: 22 }}>
-                Portal &amp; Exam
-              </strong>
-              <p className="t-body t-muted" style={{ fontSize: 14 }}>
-                Check payment approval and take online MCQ tests.
-              </p>
-            </div>
-            <div className="poster-card">
-              <span className="t-label t-red">04</span>
-              <strong className="t-row" style={{ fontSize: 22 }}>
-                Compete Onsite
-              </strong>
-              <p className="t-body t-muted" style={{ fontSize: 14 }}>
-                Report at DIU on 23–24 January 2027.
-              </p>
-            </div>
+            {(cfg.steps_items || []).map((step, i) => (
+              <div key={i} className="poster-card">
+                <span className="t-label t-red">{step.num}</span>
+                <strong className="t-row" style={{ fontSize: 22 }}>
+                  {step.title}
+                </strong>
+                <p className="t-body t-muted" style={{ fontSize: 14 }}>
+                  {step.description}
+                </p>
+              </div>
+            ))}
           </div>
           <Link to="/register/" className="btn btn-primary btn-mobile-full">
-            Register Your Team &rarr;
+            {cfg.steps_cta_label || "Register Your Team"} &rarr;
           </Link>
         </div>
       </section>

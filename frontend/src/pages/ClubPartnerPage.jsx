@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, apiPost } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function ClubPartnerPage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [clubName, setClubName] = useState("");
   const [universityName, setUniversityName] = useState("");
@@ -48,9 +51,10 @@ export default function ClubPartnerPage() {
     <>
       <section className="bg-band section-pad--tight rule-heavy-bottom">
         <div className="container-narrow">
-          <h1 className="t-section">Club Partner</h1>
+          <h1 className="t-section">{cfg.club_partner_page_title || "Club Partner"}</h1>
           <p className="t-lead t-muted" style={{ marginTop: 10 }}>
-            Register your university engineering or computing club as an official campus partner for 2027.
+            {cfg.club_partner_page_subtitle ||
+              "Register your university engineering or computing club as an official campus partner for 2027."}
           </p>
         </div>
       </section>

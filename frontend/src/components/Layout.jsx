@@ -3,19 +3,23 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Layout({ children, pageTitle }) {
-  const { is_manager, is_participant, footer_segments, footer_sponsors, flash, clearFlash, logout } = useAuth();
+  const { is_manager, is_participant, footer_segments, footer_sponsors, site_config, flash, clearFlash, logout } = useAuth();
+  const cfg = site_config || {};
+  const siteTitle = cfg.site_title || "Dr. M I Patwari National Fest - 2027";
+  const siteShort = cfg.site_short_name || "DMIPF '27";
+  const siteTagline = cfg.site_tagline || "Let Infinity Be Your Limit";
+  const siteLogo = cfg.site_logo || "/static/images/fest-logo-2027.png";
+  const navLinks = (cfg.nav_links || []).filter((item) => item && item.enabled !== false);
+  const quickLinks = cfg.footer_quick_links || [];
+
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const activePath = location.pathname;
 
   useEffect(() => {
-    if (pageTitle) {
-      document.title = pageTitle;
-    } else {
-      document.title = "Dr. M I Patwari National Fest - 2027";
-    }
-  }, [pageTitle]);
+    document.title = pageTitle || siteTitle;
+  }, [pageTitle, siteTitle]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -63,33 +67,20 @@ export default function Layout({ children, pageTitle }) {
 
       <header className="site-header">
         <div className="container header-bar">
-          <Link to="/" className="wordmark" aria-label="Dr. M I Patwari National Fest - 2027 Home">
+          <Link to="/" className="wordmark" aria-label={`${siteTitle} Home`}>
             <img
-              src="/static/images/fest-logo-2027.png"
-              alt="Dr. M I Patwari National Fest - 2027"
+              src={siteLogo}
+              alt={siteTitle}
               className="wordmark-logo"
             />
           </Link>
 
           <nav className="nav-tickets" aria-label="Primary navigation">
-            <Link to="/" className={navClass("/", true)}>
-              Home
-            </Link>
-            <Link to="/contests/" className={navClass("/contests")}>
-              Segments
-            </Link>
-            <Link to="/schedule/" className={navClass("/schedule")}>
-              Schedule
-            </Link>
-            <Link to="/antiquity/" className={navClass("/antiquity")}>
-              Antiquity
-            </Link>
-            <Link to="/track/" className={navClass("/track")}>
-              Track
-            </Link>
-            <Link to="/support/" className={navClass("/support")}>
-              Support
-            </Link>
+            {navLinks.map((item, idx) => (
+              <Link key={`${item.path}-${idx}`} to={item.path} className={navClass(item.path, Boolean(item.exact))}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="header-right">
@@ -137,7 +128,7 @@ export default function Layout({ children, pageTitle }) {
       >
         <div className="full-menu-top">
           <span className="wordmark-main" style={{ color: "var(--paint)" }}>
-            DMIPF '27
+            {siteShort}
           </span>
           <button
             type="button"
@@ -239,30 +230,34 @@ export default function Layout({ children, pageTitle }) {
             <div>
               <div className="footer-brand-row">
                 <img
-                  src="/static/images/fest-logo-2027.png"
-                  alt="Dr. M I Patwari National Fest 2027 Logo"
+                  src={siteLogo}
+                  alt={`${siteTitle} Logo`}
                   className="footer-brand-logo"
                   loading="lazy"
                 />
                 <div>
-                  <strong className="footer-brand-title">Dr. M I Patwari National Fest - 2027</strong>
-                  <span className="footer-brand-tagline">Let Infinity Be Your Limit</span>
+                  <strong className="footer-brand-title">{siteTitle}</strong>
+                  <span className="footer-brand-tagline">{siteTagline}</span>
                 </div>
               </div>
               <p className="t-body footer-lead">
-                Organized by Department of CSE and EEE, Dhaka International University. Bringing together algorithmic
-                thinkers, builders, and innovators.
+                {cfg.footer_description ||
+                  "Organized by Department of CSE and EEE, Dhaka International University. Bringing together algorithmic thinkers, builders, and innovators."}
               </p>
               <div className="footer-hosted">
-                <span className="footer-micro-label">Hosted By</span>
+                <span className="footer-micro-label">{cfg.footer_host_label || "Hosted By"}</span>
                 <a
-                  href="https://diu.ac/"
+                  href={cfg.footer_host_url || "https://diu.ac/"}
                   target="_blank"
                   rel="noopener"
                   className="footer-host-card"
-                  aria-label="Dhaka International University"
+                  aria-label={cfg.footer_host_name || "Dhaka International University"}
                 >
-                  <img src="/static/images/diu-logo.png" alt="Dhaka International University" loading="lazy" />
+                  <img
+                    src={cfg.footer_host_logo || "/static/images/diu-logo.png"}
+                    alt={cfg.footer_host_name || "Dhaka International University"}
+                    loading="lazy"
+                  />
                 </a>
               </div>
             </div>
@@ -290,27 +285,11 @@ export default function Layout({ children, pageTitle }) {
             <div>
               <h3 className="t-label footer-col-heading">Quick Links</h3>
               <ul className="footer-links">
-                <li>
-                  <Link to="/register/">Team Registration</Link>
-                </li>
-                <li>
-                  <Link to="/track/">Track Registration Status</Link>
-                </li>
-                <li>
-                  <Link to="/schedule/">Event Schedule</Link>
-                </li>
-                <li>
-                  <Link to="/contests/">All Segments</Link>
-                </li>
-                <li>
-                  <Link to="/club-partner/">Club Partner</Link>
-                </li>
-                <li>
-                  <Link to="/support/">Support</Link>
-                </li>
-                <li>
-                  <Link to="/data-protection/">Data Protection</Link>
-                </li>
+                {quickLinks.map((ql, idx) => (
+                  <li key={`${ql.path}-${idx}`}>
+                    <Link to={ql.path}>{ql.label}</Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -349,17 +328,17 @@ export default function Layout({ children, pageTitle }) {
           </div>
 
           <div className="footer-bottom">
-            <span>&copy; 2027 DIU Computer Programming Club &middot; Dhaka International University</span>
+            <span>{cfg.footer_copyright || "© 2027 DIU Computer Programming Club · Dhaka International University"}</span>
             <div className="footer-bottom-meta">
               <span>
-                Developed by{" "}
+                {cfg.footer_credits_prefix || "Developed by"}{" "}
                 <a
-                  href="https://www.bracelaboratory.com/"
+                  href={cfg.footer_credits_url || "https://www.bracelaboratory.com/"}
                   target="_blank"
                   rel="noopener"
                   style={{ color: "var(--pass)", fontWeight: 700 }}
                 >
-                  Brace Laboratory
+                  {cfg.footer_credits_name || "Brace Laboratory"}
                 </a>
               </span>
               {is_manager ? (

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const HERO_PHOTOS = [
+const DEFAULT_HERO_PHOTOS = [
   "/static/images/485731742_1660616124750383_3334489448459281581_n.jpg",
   "/static/images/485768630_1660790171399645_8965053968017450576_n.jpg",
   "/static/images/485052002_1660790504732945_994424546992852819_n.jpg",
@@ -47,6 +48,15 @@ function QrSvg({ seed }) {
 }
 
 export default function HeroTicketRing({ contests = [] }) {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
+  const heroPhotos =
+    Array.isArray(cfg.hero_ring_photos) && cfg.hero_ring_photos.length > 0
+      ? cfg.hero_ring_photos
+      : DEFAULT_HERO_PHOTOS;
+  const eventDates = cfg.event_dates_label || "23–24 Jan 2027";
+  const venueLabel = cfg.venue_name || "DIU Campus";
+
   const stageRef = useRef(null);
   const surfaceRef = useRef(null);
   const tiltRef = useRef(null);
@@ -59,14 +69,14 @@ export default function HeroTicketRing({ contests = [] }) {
           cardIdx: 0,
           cardKind: 0,
           loopNum: "01",
-          prizeShort: "23–24",
+          prizeShort: eventDates,
           title: "National Segments",
-          meta: "23–24 Jan 2027",
-          slotLabel: "DIU Campus",
+          meta: eventDates,
+          slotLabel: venueLabel,
           href: "/contests/",
           prizePool: 0,
           freeCells: 14,
-          photo: HERO_PHOTOS[0],
+          photo: heroPhotos[0],
         },
       ];
     }
@@ -87,12 +97,12 @@ export default function HeroTicketRing({ contests = [] }) {
           href: `/contests/${c.slug}/`,
           prizePool: Number(c.prize_pool || 0),
           freeCells,
-          photo: HERO_PHOTOS[cardIdx % HERO_PHOTOS.length],
+          photo: heroPhotos[cardIdx % heroPhotos.length],
         });
       });
     }
     return items;
-  }, [contests]);
+  }, [contests, heroPhotos, eventDates, venueLabel]);
 
   const [detail, setDetail] = useState(() => ({
     prizeShort: ringItems[0]?.prizeShort || "23–24",

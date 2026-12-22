@@ -63,6 +63,12 @@ export default function ManageLayout({ children }) {
           <Link to="/fest-manage/support-infos/" className={linkClass("/fest-manage/support-infos")}>
             Support Info
           </Link>
+          <Link to="/fest-manage/antiquities/" className={linkClass("/fest-manage/antiquities")}>
+            Antiquity Archive
+          </Link>
+          <Link to="/fest-manage/settings/" className={linkClass("/fest-manage/settings")}>
+            Site Settings
+          </Link>
           <button
             type="button"
             onClick={handleLogout}

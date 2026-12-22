@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { apiGetCached, getCachedSnapshot } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function SupportPage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [supports, setSupports] = useState(() => getCachedSnapshot("/api/support/")?.supports || []);
   const [loading, setLoading] = useState(() => !getCachedSnapshot("/api/support/"));
 
@@ -15,9 +18,10 @@ export default function SupportPage() {
     <>
       <section className="bg-band section-pad--tight rule-heavy-bottom">
         <div className="container">
-          <h1 className="t-section">Support Desk</h1>
+          <h1 className="t-section">{cfg.support_page_title || "Support Desk"}</h1>
           <p className="t-lead t-muted" style={{ marginTop: 10, maxWidth: 600 }}>
-            Segment coordinators and organizing committee contacts for registration, technical rules, and logistics.
+            {cfg.support_page_subtitle ||
+              "Segment coordinators and organizing committee contacts for registration, technical rules, and logistics."}
           </p>
         </div>
       </section>

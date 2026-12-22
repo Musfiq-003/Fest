@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { apiGetCached, getCachedSnapshot } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function SchedulePage() {
+  const { site_config } = useAuth();
+  const cfg = site_config || {};
   const [data, setData] = useState(() => {
     const snap = getCachedSnapshot("/api/schedule/");
     return snap
@@ -32,9 +35,10 @@ export default function SchedulePage() {
     <>
       <section className="bg-band section-pad--tight rule-heavy-bottom">
         <div className="container">
-          <h1 className="t-section">Schedule &amp; Notices</h1>
+          <h1 className="t-section">{cfg.schedule_page_title || "Schedule & Notices"}</h1>
           <p className="t-lead t-muted" style={{ marginTop: 10 }}>
-            Full two-day event timetable and official organizing committee announcements.
+            {cfg.schedule_page_subtitle ||
+              "Full two-day event timetable and official organizing committee announcements."}
           </p>
 
           <div className="filter-bar" style={{ marginTop: 24 }} role="tablist" aria-label="Schedule day filter">
@@ -50,14 +54,14 @@ export default function SchedulePage() {
               className={`filter-chip${dayFilter === "day_1" ? " is-active" : ""}`}
               onClick={() => setDayFilter("day_1")}
             >
-              Day 1 · 23 Jan
+              {cfg.schedule_day1_tab || "Day 1 · 23 Jan"}
             </button>
             <button
               type="button"
               className={`filter-chip${dayFilter === "day_2" ? " is-active" : ""}`}
               onClick={() => setDayFilter("day_2")}
             >
-              Day 2 · 24 Jan
+              {cfg.schedule_day2_tab || "Day 2 · 24 Jan"}
             </button>
           </div>
         </div>

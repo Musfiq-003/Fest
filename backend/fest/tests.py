@@ -243,3 +243,71 @@ class FestApiTests(TestCase):
         uploaded_path = Path(settings.UPLOAD_DIR) / uploaded_name
         if uploaded_path.exists():
             uploaded_path.unlink()
+
+    def test_full_dynamic_admin_controls(self):
+        res_login = self.client.post(
+            "/api/auth/login/",
+            data=json.dumps({"tracking_code": "Mushfiq", "role": "manager", "password": "admin123"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_login.status_code, 200)
+
+        # Site Settings read/save -> bootstrap reflects updates
+        res_get = self.client.get("/api/manage/site-settings/")
+        self.assertEqual(res_get.status_code, 200)
+        self.assertIn("site_config", res_get.json())
+
+        res_save = self.client.post(
+            "/api/manage/site-settings/",
+            data=json.dumps({"site_title": "Custom Dynamic Fest 2027", "venue_name": "DIU Main Auditorium"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_save.status_code, 200)
+        boot = self.client.get("/api/bootstrap/").json()
+        self.assertEqual(boot["site_config"]["site_title"], "Custom Dynamic Fest 2027")
+        self.assertEqual(boot["site_config"]["venue_name"], "DIU Main Auditorium")
+
+        # Antiquity Archive CRUD
+        res_ant = self.client.post(
+            "/api/manage/antiquities/",
+            data=json.dumps({"title": "Winter Archive 2025", "description": "Gallery", "images": ["/static/images/fest-logo-2027.png"], "sort_order": 9}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_ant.status_code, 201)
+        ant_id = res_ant.json()["id"]
+
+        res_ant_edit = self.client.post(
+            f"/api/manage/antiquities/{ant_id}/",
+            data=json.dumps({"title": "Winter Archive Edited", "description": "Updated", "images": ["/static/images/fest-logo-2027.png"], "sort_order": 1}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_ant_edit.status_code, 200)
+        self.assertEqual(res_ant_edit.json()["antiquity"]["title"], "Winter Archive Edited")
+
+        res_ant_del = self.client.delete(f"/api/manage/antiquities/{ant_id}/")
+        self.assertEqual(res_ant_del.status_code, 200)
+
+        # Notice & Schedule Edit + Toggle
+        self.client.post(
+            "/api/manage/updates/",
+            data=json.dumps({"form_type": "announcement", "title": "Draft Notice", "body": "Initial"}),
+            content_type="application/json",
+        )
+        ann = Announcement.objects.filter(title="Draft Notice").first()
+        self.assertIsNotNone(ann)
+        res_edit_ann = self.client.post(
+            f"/api/manage/updates/announcements/{ann.id}/",
+            data=json.dumps({"title": "Edited Notice", "body": "Updated body", "priority": "important", "is_published": 1}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_edit_ann.status_code, 200)
+        ann.refresh_from_db()
+        self.assertEqual(ann.title, "Edited Notice")
+
+        res_toggle_ann = self.client.post(
+            f"/api/manage/updates/announcements/{ann.id}/",
+            data=json.dumps({"action": "toggle"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_toggle_ann.status_code, 200)
+        self.assertEqual(res_toggle_ann.json()["is_published"], 0)
