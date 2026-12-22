@@ -2341,7 +2341,7 @@ textarea {
   height: 100%;
   max-height: 64px;
   object-fit: contain;
-  background-color: var(--paint);
+  background-color: transparent;
 }
 
 .partners-name {

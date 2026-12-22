@@ -481,7 +481,7 @@ SPONSORS_SEED = [
     {"id": 6, "section_id": 3, "name": "DIU Conputer Programming Club", "description": "", "website": "https://diucpc.com/", "logo": "/static/images/cpc_logo.png", "sort_order": 0},
     {"id": 8, "section_id": 3, "name": "EEE Club DIU", "description": "", "website": "", "logo": "/static/images/WhatsApp_Image_2026-12-08_at_01.06.19.jpeg", "sort_order": 1},
     {"id": 9, "section_id": 3, "name": "DIU Robotics Club", "description": "", "website": "", "logo": "/static/images/DIUROBOTICSCLUB_LOGO.jpg.png", "sort_order": 2},
-    {"id": 10, "section_id": 3, "name": "Cyber  Security Club-DIU", "description": "", "website": "https://diu.ac/", "logo": "/static/images/WhatsApp_Image_2026-12-13_at_04.36.28.jpeg", "sort_order": 3},
+    {"id": 10, "section_id": 3, "name": "Cyber  Security Club-DIU", "description": "", "website": "https://diu.ac/", "logo": "/static/images/WhatsApp_Image_2026-12-13_at_04.36.28.png", "sort_order": 3},
     {"id": 5, "section_id": 2, "name": "Dept of CSE", "description": "", "website": "", "logo": "/static/images/department_logo.png", "sort_order": 0},
     {"id": 7, "section_id": 2, "name": "Dept of EEE", "description": "", "website": "", "logo": "/static/images/WhatsApp_Image_2026-12-13_at_04.37.39.jpeg", "sort_order": 1},
     {"id": 11, "section_id": 4, "name": "Brace Laboratory", "description": "Brace Laboratory is a leading software development company dedicated to transforming ideas into digital reality.", "website": "https://www.bracelaboratory.com/", "logo": "/static/images/Untitled_Design_1.png", "sort_order": 0},
