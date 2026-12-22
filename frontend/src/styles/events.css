@@ -2385,6 +2385,7 @@ textarea {
 
 .partners-rail {
   overflow: hidden;
+  padding: 10px 0 18px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
 }
@@ -2418,11 +2419,15 @@ textarea {
   flex: none;
   width: var(--tw);
   margin-right: var(--marquee-gap);
-  background: rgba(255, 255, 255, 0.90);
-  border: 1px solid var(--glass-light-border);
-  border-radius: var(--glass-radius);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: inset 3px 0 0 var(--hoarding), var(--glass-light-shadow);
+  box-shadow:
+    0 8px 28px rgba(15, 15, 15, 0.08),
+    0 0 0 1px rgba(15, 15, 15, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 rgba(15, 15, 15, 0.05);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
@@ -2433,14 +2438,21 @@ textarea {
   text-decoration: none;
   color: inherit;
   position: relative;
-  transition: border-color 280ms var(--ease-quiet), box-shadow 280ms var(--ease-reveal), background-color 280ms var(--ease-quiet);
+  transition:
+    border-color 280ms var(--ease-quiet),
+    box-shadow 280ms var(--ease-reveal),
+    background 280ms var(--ease-quiet);
 }
 
 .partners-tile:hover,
 .partners-tile:focus-visible {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(15, 15, 15, 0.22);
-  box-shadow: inset 3px 0 0 var(--seat), var(--glass-light-shadow-hover);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.48));
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 32px rgba(15, 15, 15, 0.12),
+    0 0 0 1px rgba(15, 15, 15, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 15, 15, 0.08);
   outline: none;
 }
 
@@ -2492,6 +2504,10 @@ textarea {
 @media (max-width: 720px) {
   .partners-band {
     --tw: 200px;
+  }
+
+  .partners-tile {
+    border-radius: 12px;
   }
 }
 
