@@ -465,8 +465,7 @@ export default function HomePage() {
       {guestSections.length > 0 && (
         <section className="section-pad bg-poster rule-bottom" aria-labelledby="heading-guests">
           <div className="container">
-            <span className="t-label t-red">Patrons, Judges &amp; Speakers</span>
-            <h2 id="heading-guests" className="t-section" style={{ marginTop: 6, marginBottom: 40 }}>
+            <h2 id="heading-guests" className="t-section" style={{ marginBottom: 40 }}>
               Guests &amp; Jury
             </h2>
 
