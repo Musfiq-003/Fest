@@ -45,10 +45,7 @@ export default function LoginPage() {
     <section className="section-pad--tight bg-poster">
       <div className="container" style={{ maxWidth: 480 }}>
         <div style={{ marginBottom: 24 }}>
-          <span className="t-label t-red">Portal Access</span>
-          <h1 className="t-section" style={{ marginTop: 6 }}>
-            Sign In
-          </h1>
+          <h1 className="t-section">Sign In</h1>
           <p className="t-body t-muted" style={{ marginTop: 8 }}>
             Participants sign in with their tracking code. Organizers and faculty select their respective role.
           </p>
