@@ -380,7 +380,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 3,
                 "name": "Barrister Shameem Haider Patwary",
                 "role": "Chairman, Board of Trustees, Dhaka International University.",
-                "bio": "Barrister Shameem Haider Patwary is a distinguished legal professional and former Member of Parliament for Gaibandha-1 (Sundargonj).",
+                "bio": "Barrister Shameem Haider Patwary is a distinguished legal professional and former Member of Parliament for Gaibandha-1 (Sundargonj). With a robust career in law and a commitment to social and educational initiatives, he has established himself as a prominent figure in Bangladesh. He currently heads Patwary Jurists and Associates, a reputable law firm based in Rupayan Karim Tower, Dhaka, where he leads a team dedicated to delivering comprehensive legal services. Barrister Patwary's academic journey is marked by excellence and achievement. He holds a BVC (PG Diploma in Professional & Legal Skills) from the Inns of Court School of Law, City University, London, and a PG Certificate in Intellectual Property Law from the University of London. He also earned his LL.B (Hons) from both the University of London and Dhaka International University, graduating with top honors. Additionally, he completed a Diploma in Human Rights with distinction from the Humanist & Ethical Association of Bangladesh in collaboration with Dhaka International University.",
                 "photo": "/static/images/1000029686.webp",
                 "links": [],
             }
@@ -396,7 +396,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 2,
                 "name": "Prof. Dr. Mohammad Kaykobad",
                 "role": "Distinguished Professor Department of Computer Science and Engineering, Brac University.",
-                "bio": "Professor Kaykobad served as a Professor of the Department of CSE at BUET from 1997 onwards and pioneered competitive programming and Math Olympiad in Bangladesh.",
+                "bio": "Professor Kaykobad served as a Professor of the Department of Computer Science and Engineering at Bangladesh University of Engineering and Technology (BUET) from 1997 onwards. He was awarded the Gold Medal for contribution to ICT Education by the Bangladesh Computer Society in 2005. In 2006 he won the Bangladesh Academy of Science’s Gold Medal for physical sciences. He was a pioneer in introducing competitive programming to Bangladesh. He led the BUET team to the ACM Finals numerous times and his 2000 team finished 11th in the world in 2000. He was awarded the Best Coach Award at the ACM ICPC Finals in 2002. In 2013 he was awarded the Senior Coach Award at the ACM ICPC Finals in St. Petersburg. He was also responsible for starting the Math Olympiad and Informatics Olympiad and Science Olympiad in Bangladesh. He has worked as a Director of the Dhaka and Chittagong Stock Exchanges for many years and is a member of the Academic Councils and Syndicates of several universities.\n\nDr. Kaykobad was a Visiting Professor at the Department of Computer Science and Engineering, the Chinese University of Hong Kong during the years 2000 and 2001.",
                 "photo": "/static/images/1000029685.png",
                 "links": [],
             }
@@ -412,7 +412,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 4,
                 "name": "Khandaker Mohammad Mohi Uddin",
                 "role": "Assitant Professor, Department of Computer Science and Engineering, Southeast University.",
-                "bio": "Academic researcher and Assistant Professor in CSE at Southeast University.",
+                "bio": "Khandaker Mohammad Mohi Uddin is an academic researcher and Assistant Professor in the Department of Computer Science and Engineering at Southeast University (SEU). He previously served as an Assistant Professor in the Department of CSE at Dhaka International University (DIU), contributing to the academic community through teaching and research.\n\nHe completed both his B.Sc. and M.Sc. (Research) in Computer Science and Engineering from Jagannath University, where he built a strong foundation in computational sciences.\n\nRecognized among the world's top 2% of scientists in 2026 (based on the Elsevier Data Repository) and named Champion at the Post Graduate Research Showcase 2026 organized by the Department of CSE at BUET, he has published more than fifty research articles in globally reputed journals and conferences. One of his significant contributions is the establishment of the concept of multivalued DNA computing, which has opened new avenues in the realm of computational biology and DNA-based computations. His research spans a wide range of topics, including Machine Learning, Deep Learning, Computer Vision, DNA Computing, and the Internet of Things (IoT).\n\nIn addition to his research, he has actively contributed to the academic community by serving as a technical committee member and reviewer for several international journals and conferences.",
                 "photo": "/static/images/unnamed.jpg",
                 "links": [{"label": "Website", "url": "https://sites.google.com/view/kmmuddin/home"}],
             },
@@ -420,7 +420,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 5,
                 "name": "Md. Mahabubur Rahman",
                 "role": "Lecturer, Department of Computer Science and Engineering, Bangladesh University of Professionals (BUP)",
-                "bio": "Lecturer in CSE at Bangladesh University of Professionals (BUP).",
+                "bio": "Md. Mahabubur Rahman is a Lecturer in the Department of Computer Science and Engineering within the Faculty of Science & Technology (FST) at the Bangladesh University of Professionals (BUP), located in Mirpur Cantonment, Dhaka.\n\nHe completed his Honors and Master's degrees at Noakhali Science and Technology University (NSTU), following his HSC at St. Joseph Higher Secondary School & College and his SSC at Monipur High School & College.\n\nHis research interests encompass Data Science, Complex Network Theory, Artificial Intelligence, Machine Learning, and Deep Learning.",
                 "photo": "/static/images/52347.jpeg",
                 "links": [{"label": "Website", "url": "https://bup.edu.bd/faculty-member/details/956"}],
             },
@@ -428,7 +428,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 6,
                 "name": "Md. Ayon Mia",
                 "role": "Lecturer, Department of Computer Science and Engineering, Southeast University",
-                "bio": "Lecturer in CSE at Southeast University focusing on NLP and Trustworthy AI.",
+                "bio": "Md. Ayon Mia is a Lecturer in the Department of Computer Science and Engineering at Southeast University, Bangladesh. He previously served as a Lecturer at Dhaka International University (DIU). He received his B.Sc. in Computer Science and Engineering from Chittagong University of Engineering & Technology (CUET).\n\nHis research focuses on developing transformer-based and hybrid frameworks for practical AI systems, particularly in low-resource settings, including NLP, Large Language Models, Multimodal Learning, and Trustworthy AI.",
                 "photo": "/static/images/901294634_2335230177296674_840259368284851738_n.avif.jpeg",
                 "links": [{"label": "Website", "url": "https://cse.seu.edu.bd/employee/profile/MDAzNTIw"}],
             },
@@ -444,7 +444,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 7,
                 "name": "Mehedi Hasan",
                 "role": "Senior Software Engineer at Brain Station 23",
-                "bio": "Senior Software Engineer at Brain Station 23 specializing in Angular and React.",
+                "bio": "Mehedi Hasan is a Senior Software Engineer at Brain Station 23 in Dhaka, Bangladesh, specializing in building scalable, high-performance web applications with Angular and React. With over six years of industry experience across Brain Station 23 and AITS Idea Ltd., he has delivered enterprise, e-commerce, ERP/POS, and data visualization solutions while mentoring junior developers.\n\nHe holds a Bachelor's degree in Computer Science & Engineering from Dhaka International University (2017–2020).",
                 "photo": "/static/images/1672683686295.jpeg",
                 "links": [{"label": "LinkedIn", "url": "https://www.linkedin.com/in/mehaxan/"}],
             },
@@ -452,7 +452,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 8,
                 "name": "Rejaul Karim",
                 "role": "Senior Software Engineer at BJIT",
-                "bio": "Senior Software Engineer at BJIT specializing in Java and Spring Boot.",
+                "bio": "Rejaul Karim is a Senior Software Engineer at BJIT in Dhaka, Bangladesh, specializing in backend engineering with Java (8 to 21), Spring Boot (2 and 3), Spring Security, MySQL, Oracle, and AWS. With over six years of industry experience across BJIT and Jingokit, he focuses on building secure REST APIs, batch processing systems, payment gateway integrations, and legacy system migrations.\n\nHe holds a Bachelor of Science in Computer Science and Engineering from Dhaka International University (2017–2020).",
                 "photo": "/static/images/1793782597443.png",
                 "links": [{"label": "LinkedIn", "url": "https://www.linkedin.com/in/rktirtho/"}],
             },
@@ -460,7 +460,7 @@ GUEST_SECTIONS_SEED = [
                 "id": 9,
                 "name": "Adil Mahmoud Rion",
                 "role": "Product Engineer at 10 Minute School",
-                "bio": "Software Engineer I at 10 Minute School and NASA Space Apps Honorable Mention Global Finalist 2025.",
+                "bio": "Adil Mahmoud Rion is a Software Engineer I at 10 Minute School in Dhaka, Bangladesh, focusing on backend engineering, microservices, and scalable web applications with TypeScript, Node.js, NestJS, Express.js, SQL/NoSQL databases, and Next.js.\n\nHe earned his B.Sc. in Computer Science and Engineering from Dhaka International University (2021–2025), and was recognized as an Honorable Mention Global Finalist at the NASA International Space Apps Challenge 2025.",
                 "photo": "/static/images/1789312385731.png",
                 "links": [{"label": "LinkedIn", "url": "https://www.linkedin.com/in/adilrion/"}],
             },
@@ -503,7 +503,7 @@ SUPPORTS_SEED = [
 ANTIQUITIES_SEED = [
     {
         "title": "Fall Fest 2024",
-        "description": "Fall Fest 2024 was successfully held on 3–4 December at Dhaka International University.",
+        "description": "Fall Fest 2024 was successfully held on 3–4 December at Dhaka International University. The event brought together industry experts from leading organizations, including Brain Station, BRAC IT, BASIS, and others.\n\nStudents participated in professional workshops, insightful seminars on emerging technology trends, and an on-campus job fair featuring valuable career opportunities. Fall Fest created a meaningful platform for students to connect with industry leaders, expand their networks, and explore future pathways in software and IT.",
         "images": [
             "/static/images/485731742_1660616124750383_3334489448459281581_n.jpg",
             "/static/images/485768630_1660790171399645_8965053968017450576_n.jpg",
@@ -528,7 +528,7 @@ ANTIQUITIES_SEED = [
     },
     {
         "title": "Dhaka International University IT Carnival 2022",
-        "description": "DIU CPC successfully organized the DIU Intra University IT Carnival 2022 on 11–12 March at Dr. M. I. Patwari Auditorium, Dhaka International University.",
+        "description": "DIU CPC successfully organized the DIU Intra University IT Carnival 2022 on 11–12 March at Dr. M. I. Patwari Auditorium, Dhaka International University. The carnival brought students together through project and poster competitions, programming contests, quizzes, and digital art activities. Supported by the DIU CodeChef Chapter and DIU BASIS Students’ Forum, the event celebrated creativity, innovation, and technical excellence.",
         "images": [
             "/static/images/470164626_1339371337426422_2664181701264299462_n.jpg",
             "/static/images/470197406_1339372547426301_3757690271325195195_n.jpg",
@@ -538,7 +538,7 @@ ANTIQUITIES_SEED = [
     },
     {
         "title": "National  IT Carnival 2020",
-        "description": "Dhaka International University’s IT Carnival 2020, held on January 22–23 at 66 Green Road, Dhaka-1205.",
+        "description": "Dhaka International University’s IT Carnival 2020, held on January 22–23 at 66 Green Road, Dhaka-1205. The carnival featured a Video Contest, Poster Presentation, Project Showcasing, Datathon, Rubik’s Cube Solving, Tech Olympiad, Idea Contest, and Job Fair.",
         "images": ["/static/images/82278795_164508991579335_8049740942975959040_n_gdigdXa.jpg"],
         "sort_order": 3,
     },
