@@ -81,6 +81,9 @@ export default function Layout({ children, pageTitle }) {
             <Link to="/schedule/" className={navClass("/schedule")}>
               Schedule
             </Link>
+            <Link to="/antiquity/" className={navClass("/antiquity")}>
+              Antiquity
+            </Link>
             <Link to="/track/" className={navClass("/track")}>
               Track
             </Link>

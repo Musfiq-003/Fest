@@ -420,7 +420,7 @@ textarea {
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 0 18px;
+  padding: 0 clamp(12px, 1.15vw, 18px);
   background-color: var(--band);
   color: var(--hoarding);
   font-size: 14px;
